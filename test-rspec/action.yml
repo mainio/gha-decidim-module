@@ -33,23 +33,11 @@ runs:
       if: ${{ fromJSON(inputs.use-cached-app) }}
     - uses: mainio/gha-decidim-module/setup-ruby-runtime@main
     - uses: browser-actions/setup-chrome@v2
-    # This ID can be deleted after capybara's issue #2865 has been resolved
-      id: setup-chrome
       with:
     # chrome-version can be set back to stable and install-chromedriver step can be deleted after capybara's issue
     # #2865 has been resolved
-        chrome-version: 157.0.8103.38
+        chrome-version: 157
         install-chromedriver: true
-    # --------------------------------------------------------------------------------------------------------------
-    # This whole block can be deleted after capybara's issue #2865 has been resolved. This remaps the source of the
-    # chrome to the installed one instead of using the pre-installed one
-    - name: Use pinned chrome as the default instead of pre-installed one
-      shell: bash
-      run: |
-        sudo ln -sf "${{ steps.setup-chrome.outputs.chrome-path }}" /usr/bin/google-chrome
-        sudo ln -sf "${{ steps.setup-chrome.outputs.chrome-path }}" /usr/bin/google-chrome-stable
-        google-chrome --version
-    # --------------------------------------------------------------------------------------------------------------
     - run: bundle exec rails db:purge db:schema:load
       name: Load DB schema
       shell: "bash"
