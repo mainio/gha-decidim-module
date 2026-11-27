@@ -34,7 +34,8 @@ runs:
     - uses: mainio/gha-decidim-module/setup-ruby-runtime@main
     - uses: browser-actions/setup-chrome@v2
       with:
-        chrome-version: stable
+        chrome-version: 157.0.8103.38
+        install-chromedriver: true
     - run: bundle exec rails db:purge db:schema:load
       name: Load DB schema
       shell: "bash"
