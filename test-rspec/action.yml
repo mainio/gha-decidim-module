@@ -32,12 +32,41 @@ runs:
       id: decidim-app-cache
       if: ${{ fromJSON(inputs.use-cached-app) }}
     - uses: mainio/gha-decidim-module/setup-ruby-runtime@main
-    - uses: browser-actions/setup-chrome@v2
-      with:
-    # chrome-version can be set back to stable and install-chromedriver step can be deleted after capybara's issue
-    # #2865 has been resolved
-        chrome-version: 157
-        install-chromedriver: true
+# ------------------------------------------------------------------------------
+# Chrome is pinned to version 157 because version 158 rejects "*" origin that
+# capybara 3.40.0 sends to Storage.clearDataForOrigin in chromedriver. This
+# causes system specs to throw error "invalid argument: * is not a valid URL"
+# Capybara's Github has an issue open about this problem (#2865) and after it
+# has been fixed we can restore this file to what it was before.
+# (Using chrome-stable)
+
+# Uncomment the chrome setup rows below after Capybara's issue #2865 has been resolved
+
+  # ------- Uncomment after resolve --------
+    # - uses: browser-actions/setup-chrome@v2
+    #   with:
+    #     chrome-version: stable
+  # ----------------------------------------
+
+# And remove the chrome 157 installation below after #2865 resolve
+
+  # ------------------------ Remove after resolve ------------------------------
+    - name: Install chrome 157
+      shell: bash
+      env:
+        CHROME_DEB: https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_157.0.8103.78-1_amd64.deb
+        CHROME_SHA256: 4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/chrome.deb" "$CHROME_DEB"
+        echo "$CHROME_SHA256  $RUNNER_TEMP/chrome.deb" | sha256sum -c -
+        sudo apt-get update && sudo apt-get install --no-install-recommends --allow-downgrades -y "$RUNNER_TEMP/chrome.deb"
+        google-chrome --version
+
+    - name: Remove the runner's chromedriver
+      shell: bash
+      run: for driver in $(which -a chromedriver); do sudo rm -f "$driver"; done
+# ------------------------------------------------------------------------------
+
     - run: bundle exec rails db:purge db:schema:load
       name: Load DB schema
       shell: "bash"
